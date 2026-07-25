@@ -1,39 +1,57 @@
 import type { CSSProperties } from 'react'
 
+/*
+  Design contract — Verdentix palette + rhythm (matches
+  https://verdentix.webflow.io/ tokens exactly), Manrope typography, one
+  premium easing curve.
+
+  Palette:
+    --brand-primary   #2a8123  (green)
+    --brand-secondary #f5f3f0  (warm off-white)
+    --background      #ffffff
+    --foreground      #1e1e1e
+
+  JSX never hardcodes colors, fonts, or radii — everything reaches through
+  the --slot4-* / --market-* / --tk-* tokens.
+*/
+
 export const editableRootStyle = {
-  // Yelp-style system: clean white surfaces, signature red accent, hairline
-  // gray borders, near-black text. Flat (no gradients), generous and premium.
   '--slot4-page-bg': '#ffffff',
-  '--slot4-page-text': '#1a1a1a',
-  '--slot4-panel-bg': '#f7f7f7',
+  '--slot4-page-text': '#1e1e1e',
+  '--slot4-panel-bg': '#f5f3f0',
   '--slot4-surface-bg': '#ffffff',
-  '--slot4-muted-text': '#6b6b6b',
-  '--slot4-soft-muted-text': '#999999',
-  '--slot4-accent': '#d32323',
-  '--slot4-accent-fill': '#d32323',
-  '--slot4-accent-soft': '#fdecec',
+  '--slot4-muted-text': 'color-mix(in oklab, #1e1e1e 62%, #ffffff 38%)',
+  '--slot4-soft-muted-text': 'color-mix(in oklab, #1e1e1e 42%, #ffffff 58%)',
+  '--slot4-accent': '#2a8123',
+  '--slot4-accent-fill': '#2a8123',
+  '--slot4-accent-strong': '#206619',
+  '--slot4-accent-soft': 'color-mix(in oklab, #2a8123 12%, #f5f3f0 88%)',
   '--slot4-on-accent': '#ffffff',
-  '--slot4-dark-bg': '#1a1a1a',
-  '--slot4-dark-text': '#ffffff',
-  '--slot4-media-bg': '#eeeeee',
-  '--slot4-cream': '#ffffff',
-  '--slot4-warm': '#f7f7f7',
+  '--slot4-dark-bg': '#141715',
+  '--slot4-dark-text': '#f5f3f0',
+  '--slot4-media-bg': '#e8e5df',
+  '--slot4-cream': '#f5f3f0',
+  '--slot4-warm': '#f5f3f0',
   '--slot4-lavender': '#ffffff',
-  '--slot4-gray': '#f7f7f7',
+  '--slot4-gray': '#f0ede7',
   '--slot4-body-gradient': 'none',
   '--editable-page-bg': '#ffffff',
-  '--editable-page-text': '#1a1a1a',
-  '--editable-container': '1500px',
-  '--editable-border': '#e6e6e6',
-  '--editable-nav-bg': '#ffffff',
-  '--editable-nav-text': '#1a1a1a',
-  '--editable-nav-active': '#d32323',
+  '--editable-page-text': '#1e1e1e',
+  '--editable-container': '1280px',
+  '--editable-container-large': '1440px',
+  '--editable-border': 'color-mix(in oklab, #1e1e1e 10%, #ffffff 90%)',
+  '--editable-border-strong': 'color-mix(in oklab, #1e1e1e 22%, #ffffff 78%)',
+  '--editable-nav-bg': 'rgba(255, 255, 255, 0.88)',
+  '--editable-nav-text': '#1e1e1e',
+  '--editable-nav-active': '#2a8123',
   '--editable-nav-active-text': '#ffffff',
-  '--editable-cta-bg': '#d32323',
+  '--editable-cta-bg': '#2a8123',
   '--editable-cta-text': '#ffffff',
   '--editable-search-bg': '#ffffff',
-  '--editable-footer-bg': '#ffffff',
-  '--editable-footer-text': '#1a1a1a',
+  '--editable-footer-bg': '#141715',
+  '--editable-footer-text': '#f5f3f0',
+  '--editable-shadow-card': '0 12px 40px -18px rgba(30, 30, 30, 0.18)',
+  '--editable-shadow-lifted': '0 30px 90px -30px rgba(30, 30, 30, 0.30)',
 } as CSSProperties
 
 export const editablePalette = {
@@ -58,55 +76,58 @@ export const editablePalette = {
   lavenderBg: 'bg-[var(--slot4-lavender)]',
   grayBg: 'bg-[var(--slot4-gray)]',
   border: 'border-[var(--editable-border)]',
+  borderStrong: 'border-[var(--editable-border-strong)]',
   darkBorder: 'border-white/10',
-  shadow: 'shadow-[0_1px_3px_rgba(0,0,0,0.08)]',
-  shadowStrong: 'shadow-[0_4px_18px_rgba(0,0,0,0.12)]',
-  overlay: 'bg-[linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.72))]',
+  shadow: 'shadow-[var(--editable-shadow-card)]',
+  shadowStrong: 'shadow-[var(--editable-shadow-lifted)]',
+  overlay: 'bg-[linear-gradient(180deg,rgba(20,23,21,0.02),rgba(20,23,21,0.72))]',
 } as const
 
 export const editableDesignContract = {
   shell: {
     page: `min-h-screen ${editablePalette.pageBg} ${editablePalette.pageText}`,
-    section: 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8',
-    sectionY: 'py-14 sm:py-16 lg:py-20',
+    section: 'mx-auto w-full max-w-[var(--editable-container)] px-5 sm:px-6 lg:px-8',
+    sectionWide: 'mx-auto w-full max-w-[var(--editable-container-large)] px-5 sm:px-6 lg:px-10',
+    sectionY: 'py-[var(--market-section-y)]',
   },
   layout: {
     safeGrid: 'grid gap-6 md:grid-cols-2 xl:grid-cols-3',
     featureGrid: 'grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center',
     rail: 'flex snap-x gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-    minRailCard: 'w-[140px] shrink-0 snap-start sm:w-[160px]',
+    minRailCard: 'w-[260px] shrink-0 snap-start sm:w-[300px]',
   },
   type: {
-    eyebrow: 'text-xs font-semibold uppercase tracking-[0.28em] text-[var(--slot4-accent)]',
-    heroTitle: 'text-4xl font-semibold leading-[1.08] tracking-[-0.02em] sm:text-5xl lg:text-[3.25rem]',
-    sectionTitle: 'text-3xl font-semibold tracking-[-0.02em] sm:text-4xl',
-    body: 'text-base leading-relaxed',
+    eyebrow: 'text-[11px] font-semibold uppercase tracking-[0.32em] text-[var(--slot4-accent)]',
+    heroTitle: 'text-[2.5rem] font-medium leading-[1.1] tracking-[-0.03em] sm:text-[3rem] lg:text-[4rem]',
+    sectionTitle: 'text-[2rem] font-medium leading-[1.2] tracking-[-0.02em] sm:text-[2.5rem]',
+    body: 'text-[1.0625rem] leading-[1.55]',
   },
   surface: {
-    card: `rounded-xl border ${editablePalette.border} ${editablePalette.surfaceBg} ${editablePalette.shadow}`,
-    soft: `rounded-xl border ${editablePalette.border} ${editablePalette.panelBg}`,
-    dark: `rounded-xl ${editablePalette.darkBg} ${editablePalette.darkText} ${editablePalette.shadowStrong}`,
+    card: `rounded-[var(--market-radius-lg)] border ${editablePalette.border} ${editablePalette.surfaceBg} ${editablePalette.shadow}`,
+    soft: `rounded-[var(--market-radius-lg)] border ${editablePalette.border} ${editablePalette.panelBg}`,
+    dark: `rounded-[var(--market-radius-lg)] ${editablePalette.darkBg} ${editablePalette.darkText} ${editablePalette.shadowStrong}`,
   },
   button: {
-    primary: `inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--slot4-accent-fill)] px-6 py-3 text-sm font-bold tracking-[0.01em] text-[var(--slot4-on-accent)] transition duration-200 hover:brightness-95 active:scale-[0.98]`,
-    secondary: `inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--editable-border)] bg-[var(--slot4-surface-bg)] px-6 py-3 text-sm font-bold tracking-[0.01em] text-[var(--slot4-page-text)] transition duration-200 hover:border-[var(--slot4-accent)] hover:text-[var(--slot4-accent)] active:scale-[0.98]`,
-    accent: `inline-flex items-center justify-center gap-2 rounded-lg ${editablePalette.accentBg} px-6 py-3 text-sm font-bold text-[var(--slot4-on-accent)] transition duration-200 hover:brightness-95 active:scale-[0.98]`,
+    primary: 'market-btn market-btn--solid',
+    secondary: 'market-btn market-btn--ghost',
+    light: 'market-btn market-btn--light',
+    accent: 'market-btn market-btn--solid',
   },
   media: {
-    frame: `relative overflow-hidden rounded-xl ${editablePalette.mediaBg}`,
-    ratio: 'aspect-[2/3]',
+    frame: `relative overflow-hidden rounded-[var(--market-radius-lg)] ${editablePalette.mediaBg}`,
+    ratio: 'aspect-[4/5]',
   },
   motion: {
-    lift: 'transition duration-300 hover:-translate-y-1 hover:shadow-[0_8px_28px_rgba(0,0,0,0.14)]',
-    fade: 'transition duration-300 hover:opacity-80',
+    lift: 'transition duration-500 hover:-translate-y-1.5 hover:shadow-[var(--editable-shadow-lifted)]',
+    fade: 'transition duration-500 hover:opacity-85',
   },
 } as const
 
 export const aiLayoutRules = [
-  'Change the full site color palette in editableRootStyle first; all homepage sections consume those CSS variables.',
-  'Keep page structure in src/editable/sections/HomeSections.tsx so AI can redesign the whole home experience in one file.',
-  'Use wide readable grids; never create skinny columns for paragraphs or cards.',
-  'Use horizontal rails for dense post browsing, like the MysteryCoder reference layout.',
-  'Keep dynamic post fetching intact; do not replace posts with mock arrays.',
+  'Never hardcode colors, fonts, or radii in JSX — always reach through --slot4-* / --market-* / --tk-* tokens.',
+  'Keep home structure in src/editable/sections/HomeSections.tsx so the whole home experience redesigns in one file.',
+  'Wrap sections in EditableReveal for staggered scroll motion.',
   'Use postHref() for all post links so task-specific routes keep working.',
+  'Enforce isUiHiddenTask() everywhere the profile task might leak into the public UI.',
+  'Never add promotional/advertising slots — this build is ad-free.',
 ] as const
