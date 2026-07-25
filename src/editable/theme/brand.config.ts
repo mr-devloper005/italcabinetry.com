@@ -13,7 +13,9 @@ export const slot4BrandConfig = {
   productKind,
   ogImage: siteIdentity.ogImage,
   accents: {
-    primary: '#d32323',
-    surface: '#ffffff',
+    primary: '#2a8123',
+    surface: '#f5f3f0',
   },
+  marketplaceLabel: 'Marketplace',
+  marketplaceLabelSecondary: 'Sellers',
 } as const
