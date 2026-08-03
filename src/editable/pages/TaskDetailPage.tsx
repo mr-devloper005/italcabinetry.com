@@ -179,18 +179,18 @@ export function TaskDetailView({
   )
 }
 
-/* ============================ CLASSIFIED — editorial magazine spread ============================ */
+/* ============================ CLASSIFIED — full-width hero redesign ============================ */
 
 function ClassifiedDetail({ post, related }: { post: SitePost; related: SitePost[] }) {
   const images = getImages(post)
   const gallery = images.length ? images : ['/placeholder.svg?height=900&width=1200']
+  const heroImage = gallery[0]
   const price = getField(post, ['price', 'amount', 'budget'])
   const location = getField(post, ['location', 'address', 'city'])
   const condition = getField(post, ['condition', 'availability', 'type']) || 'Ready to go'
   const category = getField(post, ['category']) || MARKETPLACE_LABEL
   const phone = getField(post, ['phone', 'telephone', 'mobile'])
   const email = getField(post, ['email'])
-  const website = getField(post, ['website', 'url'])
   const sellerName = getField(post, ['sellerName', 'author', 'seller']) || `${SITE_CONFIG.name} seller`
   const mapSrc = mapSrcFor(post)
   const rawSpecs: Array<[string, string, typeof Ruler]> = [
@@ -207,91 +207,89 @@ function ClassifiedDetail({ post, related }: { post: SitePost; related: SitePost
 
   return (
     <>
-      {/* Breadcrumb bar */}
-      <nav aria-label="Breadcrumb" className="border-b border-[var(--tk-line)] bg-[var(--tk-surface)]">
-        <div className="mx-auto flex max-w-[var(--editable-container-large)] items-center gap-2 px-5 py-4 text-[12px] font-medium text-[var(--tk-muted)] sm:px-6 lg:px-10">
-          <Link href="/" className="hover:text-[var(--tk-text)]">Home</Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <Link href="/classified" className="hover:text-[var(--tk-text)]">{MARKETPLACE_LABEL}</Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <span className="text-[var(--tk-text)]">{category}</span>
-        </div>
-      </nav>
+      {/* Full-width hero with image + overlay */}
+      <div className="relative h-[420px] w-full overflow-hidden bg-[var(--tk-raised)] sm:h-[520px] lg:h-[600px]">
+        {heroImage ? (
+          <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        ) : null}
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--tk-bg)] via-[var(--tk-bg)]/70 to-[var(--tk-bg)]/10" />
 
-      {/* Title + chips + short actions row */}
-      <section className="border-b border-[var(--tk-line)] bg-[var(--tk-surface)]">
-        <div className="mx-auto max-w-[var(--editable-container-large)] px-5 py-10 sm:px-6 sm:py-14 lg:px-10">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-            <div className="min-w-0">
-              <EditableReveal>
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--tk-accent)]">
-                  <span>Listing</span>
-                  <span className="h-1 w-1 rounded-full bg-[var(--tk-accent)] opacity-60" />
-                  <span className="text-[var(--tk-muted)]">{category}</span>
-                </div>
-              </EditableReveal>
-              <EditableReveal index={1}>
-                <h1 className="editable-display mt-5 text-balance text-[2.5rem] font-medium leading-[1.02] tracking-[-0.03em] sm:text-[3.5rem] lg:text-[4rem]">
-                  {post.title}
-                </h1>
-              </EditableReveal>
-              <EditableReveal index={2}>
-                <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tk-accent)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--tk-on-accent)]">
-                    <BadgeCheck className="h-3.5 w-3.5" /> {condition}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tk-line)] bg-[var(--tk-bg)] px-3.5 py-1.5 text-[13px] font-medium">
-                    <Tag className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> {category}
-                  </span>
-                  {location ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tk-line)] bg-[var(--tk-bg)] px-3.5 py-1.5 text-[13px] font-medium">
-                      <MapPin className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> {location}
-                    </span>
-                  ) : null}
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tk-line)] bg-[var(--tk-bg)] px-3.5 py-1.5 text-[13px] font-medium">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> Verified seller
-                  </span>
-                </div>
-              </EditableReveal>
-              <EditableReveal index={3}>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <a href={phone ? `tel:${phone}` : email ? `mailto:${email}?subject=${encodeURIComponent(`Interested in: ${post.title}`)}` : '#seller'} className="market-btn market-btn--solid">
-                    <MessageSquareText className="h-4 w-4" /> <span>Contact seller</span>
-                    <ArrowUpRight className="market-btn__icon h-4 w-4" />
-                  </a>
-                  {website ? (
-                    <a href={website} target="_blank" rel="noreferrer" className="market-btn market-btn--ghost">
-                      <Globe2 className="h-4 w-4" /> <span>Visit website</span>
-                      <ArrowUpRight className="market-btn__icon h-4 w-4" />
-                    </a>
-                  ) : null}
-                  <EditableClassifiedGallery images={gallery} title={post.title} variant="inline" />
-                </div>
-              </EditableReveal>
-            </div>
+        {/* Breadcrumb anchored to top */}
+        <nav aria-label="Breadcrumb" className="absolute inset-x-0 top-0 z-10">
+          <div className="mx-auto flex max-w-[var(--editable-container-large)] items-center gap-2 px-5 py-5 text-[12px] font-medium text-white/70 sm:px-6 lg:px-10">
+            <Link href="/" className="hover:text-white">Home</Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <Link href="/classified" className="hover:text-white">{MARKETPLACE_LABEL}</Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="text-white">{category}</span>
+          </div>
+        </nav>
 
-            {/* Price panel — visually paired with title on wide screens */}
+        {/* Hero content anchored to bottom */}
+        <div className="absolute inset-x-0 bottom-0 z-10">
+          <div className="mx-auto max-w-[var(--editable-container-large)] px-5 pb-10 sm:px-6 lg:px-10">
+            <EditableReveal>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--tk-accent)]">
+                <span>Listing</span>
+                <span className="h-1 w-1 rounded-full bg-[var(--tk-accent)] opacity-60" />
+                <span className="text-white/60">{category}</span>
+              </div>
+            </EditableReveal>
+            <EditableReveal index={1}>
+              <h1 className="editable-display mt-4 text-balance text-[2rem] font-medium leading-[1.06] tracking-[-0.03em] text-white sm:text-[2.75rem] lg:text-[3.5rem]">
+                {post.title}
+              </h1>
+            </EditableReveal>
             <EditableReveal index={2}>
-              <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-raised)] p-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--tk-muted)]">Asking price</p>
-                <p className="editable-display mt-3 text-[3.25rem] font-medium leading-none tracking-[-0.03em] text-[var(--tk-text)]">
-                  {price || 'Open offer'}
-                </p>
-                <p className="mt-3 text-[13px] leading-6 text-[var(--tk-muted)]">
-                  {price
-                    ? 'Reach out to negotiate, arrange collection, or ship nationally.'
-                    : 'The seller is open to reasonable offers — send yours over.'}
-                </p>
-                <div className="mt-6 grid grid-cols-3 divide-x divide-[var(--tk-line)] rounded-full bg-[var(--tk-surface)] py-2 text-center text-[11px] font-medium text-[var(--tk-muted)]">
-                  <span>Direct trade</span>
-                  <span>No fees</span>
-                  <span>Person to person</span>
-                </div>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tk-accent)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--tk-on-accent)]">
+                  <BadgeCheck className="h-3.5 w-3.5" /> {condition}
+                </span>
+                {location ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-white backdrop-blur-sm">
+                    <MapPin className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> {location}
+                  </span>
+                ) : null}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-white backdrop-blur-sm">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> Verified seller
+                </span>
+                <EditableClassifiedGallery images={gallery} title={post.title} variant="inline" />
               </div>
             </EditableReveal>
           </div>
         </div>
-      </section>
+      </div>
+
+      {/* Price banner — sits right below hero */}
+      <div className="border-b border-[var(--tk-line)] bg-[var(--tk-surface)]">
+        <div className="mx-auto flex max-w-[var(--editable-container-large)] flex-wrap items-center justify-between gap-6 px-5 py-6 sm:px-6 lg:px-10">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--tk-muted)]">Asking price</p>
+            <p className="editable-display mt-1 text-[2.5rem] font-medium leading-none tracking-[-0.03em]">
+              {price || 'Open offer'}
+            </p>
+            <p className="mt-2 text-[13px] text-[var(--tk-muted)]">
+              {price ? 'Negotiate, arrange collection, or ship nationally.' : 'The seller is open to reasonable offers.'}
+            </p>
+          </div>
+          <a
+            href={phone ? `tel:${phone}` : email ? `mailto:${email}?subject=${encodeURIComponent(`Interested in: ${post.title}`)}` : '#seller'}
+            className="market-btn market-btn--solid"
+          >
+            <MessageSquareText className="h-4 w-4" /> <span>Contact seller</span>
+            <ArrowUpRight className="market-btn__icon h-4 w-4" />
+          </a>
+          <div className="hidden w-full border-t border-[var(--tk-line)] pt-4 sm:flex">
+            <div className="flex gap-6 text-[11px] font-medium text-[var(--tk-muted)]">
+              <span>Direct trade</span>
+              <span>·</span>
+              <span>No fees</span>
+              <span>·</span>
+              <span>Person to person</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Body two-column layout */}
       <section className="mx-auto max-w-[var(--editable-container-large)] px-5 py-16 sm:px-6 sm:py-24 lg:px-10">
@@ -438,7 +436,6 @@ function ClassifiedDetail({ post, related }: { post: SitePost; related: SitePost
                   <ContactRow icon={MapPin} label="Location" value={location || 'On request'} />
                   <ContactRow icon={Phone} label="Phone" value={phone} href={phone ? `tel:${phone}` : undefined} />
                   <ContactRow icon={Mail} label="Email" value={email} href={email ? `mailto:${email}` : undefined} />
-                  <ContactRow icon={Globe2} label="Website" value={website} href={website} external />
                 </div>
 
                 <a
@@ -608,22 +605,22 @@ function ProfileDetail({ post, related }: { post: SitePost; related: SitePost[] 
 
   return (
     <>
-      {/* Cover hero — subtle brand band, no image overlap with the identity strip */}
+      {/* Cover hero — wider, taller, with stronger overlay */}
       <header className="relative">
-        <nav aria-label="Breadcrumb" className="border-b border-[var(--tk-line)] bg-[var(--tk-surface)]">
-          <div className="mx-auto flex max-w-[var(--editable-container-large)] items-center gap-2 px-5 py-4 text-[12px] font-medium text-[var(--tk-muted)] sm:px-6 lg:px-10">
-            <Link href="/" className="hover:text-[var(--tk-text)]">Home</Link>
+        <nav aria-label="Breadcrumb" className="absolute inset-x-0 top-0 z-20">
+          <div className="mx-auto flex max-w-[var(--editable-container-large)] items-center gap-2 px-5 py-4 text-[12px] font-medium text-white/60 sm:px-6 lg:px-10">
+            <Link href="/" className="hover:text-white">Home</Link>
             <ChevronRight className="h-3.5 w-3.5" />
-            <span className="text-[var(--tk-text)]">Seller</span>
+            <span className="text-white/90">Seller</span>
           </div>
         </nav>
 
-        <div className="relative isolate h-40 w-full overflow-hidden bg-[var(--tk-raised)] sm:h-48">
+        <div className="relative isolate h-60 w-full overflow-hidden bg-[var(--tk-raised)] sm:h-80 lg:h-96">
           {cover ? (
-            <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 blur-[2px] scale-105" aria-hidden="true" />
+            <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55 scale-105" aria-hidden="true" />
           ) : null}
           <div className="absolute inset-0 bg-[linear-gradient(120deg,var(--tk-accent-soft)_0%,var(--tk-raised)_55%,var(--tk-surface)_100%)] mix-blend-multiply" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,var(--tk-bg))]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--tk-bg)] via-[var(--tk-bg)]/40 to-transparent" />
         </div>
 
         {/* Identity strip — sits BELOW the cover, avatar overlaps only itself */}
@@ -887,25 +884,43 @@ function ArticleDetail({
   comments: Array<{ id: string; name: string; comment: string; createdAt: string }>
 }) {
   const images = getImages(post)
+  const heroImage = images[0]
   return (
     <>
-      <article className="mx-auto max-w-3xl px-5 py-14 sm:px-6 sm:py-20">
-        <BackLink task="article" />
-        <EditableReveal>
-          <p className="mt-10 text-xs font-semibold uppercase tracking-[0.28em] text-[var(--tk-accent)]">
-            {categoryOf(post, 'Journal')}
-          </p>
-        </EditableReveal>
-        <EditableReveal index={1}>
-          <h1 className="editable-display mt-5 text-balance text-4xl font-medium leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[3.4rem]">
-            {post.title}
-          </h1>
-        </EditableReveal>
-        {images[0] ? (
-          <EditableReveal index={2}>
-            <img src={images[0]} alt="" className="mt-10 aspect-[16/9] w-full rounded-[var(--tk-radius)] border border-[var(--tk-line)] object-cover" />
-          </EditableReveal>
-        ) : null}
+      {/* Full-width hero */}
+      <div className="relative h-[400px] w-full overflow-hidden bg-[var(--tk-raised)] sm:h-[520px] lg:h-[600px]">
+        {heroImage ? (
+          <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,var(--tk-accent-soft)_0%,var(--tk-raised)_100%)]" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--tk-bg)] via-[var(--tk-bg)]/65 to-[var(--tk-bg)]/10" />
+
+        {/* Back link */}
+        <div className="absolute inset-x-0 top-0 z-10">
+          <div className="mx-auto max-w-3xl px-5 pt-6 sm:px-6">
+            <BackLink task="article" />
+          </div>
+        </div>
+
+        {/* Title overlay */}
+        <div className="absolute inset-x-0 bottom-0 z-10">
+          <div className="mx-auto max-w-3xl px-5 pb-12 sm:px-6">
+            <EditableReveal>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--tk-accent)]">
+                {categoryOf(post, 'Journal')}
+              </p>
+            </EditableReveal>
+            <EditableReveal index={1}>
+              <h1 className="editable-display mt-4 text-balance text-[2rem] font-medium leading-[1.06] tracking-[-0.03em] text-white sm:text-[2.75rem] lg:text-[3.4rem]">
+                {post.title}
+              </h1>
+            </EditableReveal>
+          </div>
+        </div>
+      </div>
+
+      <article className="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
         <BodyContent post={post} />
         <EditableArticleComments slug={post.slug} comments={comments} />
       </article>
@@ -917,62 +932,116 @@ function ArticleDetail({
 function ListingDetail({ post, related }: { post: SitePost; related: SitePost[] }) {
   const images = getImages(post)
   const logo = images[0]
+  const heroBg = images[1] || images[0]
   const address = getField(post, ['address', 'location', 'city'])
   const phone = getField(post, ['phone', 'telephone', 'mobile'])
   const email = getField(post, ['email'])
   const website = getField(post, ['website', 'url'])
   const mapSrc = mapSrcFor(post)
   return (
-    <section className="mx-auto max-w-[var(--editable-container-large)] px-5 py-14 sm:px-6 sm:py-20 lg:px-10">
-      <BackLink task="listing" />
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <article className="min-w-0">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-raised)]">
-              {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : <Building2 className="h-12 w-12 text-[var(--tk-muted)]" />}
-            </div>
-            <div className="min-w-0">
-              <Kicker task="listing">Seller shop</Kicker>
-              <h1 className="editable-display mt-4 text-4xl font-medium leading-[1.04] tracking-[-0.03em] sm:text-5xl">{post.title}</h1>
+    <>
+      {/* Full-width hero */}
+      <div className="relative h-[380px] w-full overflow-hidden bg-[var(--tk-raised)] sm:h-[480px]">
+        {heroBg ? (
+          <img src={heroBg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 blur-[1px] scale-105" aria-hidden="true" />
+        ) : null}
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--tk-bg)] via-[var(--tk-bg)]/60 to-[var(--tk-bg)]/10" />
+        <div className="absolute inset-0 bg-[linear-gradient(120deg,var(--tk-accent-soft)_0%,transparent_60%)] opacity-50" />
+
+        <div className="absolute inset-x-0 bottom-0 z-10">
+          <div className="mx-auto max-w-[var(--editable-container-large)] px-5 pb-10 sm:px-6 lg:px-10">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-7">
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[var(--tk-radius)] border-2 border-[var(--tk-line)] bg-[var(--tk-surface)] shadow-[var(--editable-shadow-lifted)] sm:h-28 sm:w-28">
+                {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : <Building2 className="h-12 w-12 text-[var(--tk-muted)]" />}
+              </div>
+              <div className="min-w-0 pb-1">
+                <Kicker task="listing">Seller shop</Kicker>
+                <h1 className="editable-display mt-3 text-[2rem] font-medium leading-[1.04] tracking-[-0.03em] text-white sm:text-[2.75rem] lg:text-[3.25rem]">
+                  {post.title}
+                </h1>
+                {address ? (
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-white/70">
+                    <MapPin className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> {address}
+                  </p>
+                ) : null}
+              </div>
             </div>
           </div>
-          {leadText(post) ? <p className="mt-7 max-w-2xl text-lg leading-8 text-[var(--tk-muted)]">{leadText(post)}</p> : null}
-          <InfoGrid items={[['Location', address, MapPin], ['Phone', phone, Phone], ['Email', email, Mail], ['Website', website, Globe2]]} />
-          <Divider />
-          <BodyContent post={post} />
-          <ImageStrip images={images.slice(1)} label="Shop" />
-        </article>
-        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          {mapSrc ? <MapBox src={mapSrc} label={address || post.title} /> : null}
-          <ContactAction website={website} phone={phone} email={email} />
-        </aside>
+        </div>
+
+        {/* Back link at top */}
+        <div className="absolute inset-x-0 top-0 z-10">
+          <div className="mx-auto max-w-[var(--editable-container-large)] px-5 pt-5 sm:px-6 lg:px-10">
+            <BackLink task="listing" />
+          </div>
+        </div>
       </div>
-      <SimilarStrip task="listing" related={related} />
-    </section>
+
+      <section className="mx-auto max-w-[var(--editable-container-large)] px-5 py-14 sm:px-6 sm:py-20 lg:px-10">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <article className="min-w-0">
+            {leadText(post) ? <p className="max-w-2xl text-lg leading-8 text-[var(--tk-muted)]">{leadText(post)}</p> : null}
+            <InfoGrid items={[['Location', address, MapPin], ['Phone', phone, Phone], ['Email', email, Mail], ['Website', website, Globe2]]} />
+            <Divider />
+            <BodyContent post={post} />
+            <ImageStrip images={images.slice(1)} label="Shop" />
+          </article>
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+            {mapSrc ? <MapBox src={mapSrc} label={address || post.title} /> : null}
+            <ContactAction website={website} phone={phone} email={email} />
+          </aside>
+        </div>
+        <SimilarStrip task="listing" related={related} />
+      </section>
+    </>
   )
 }
 
 function ImageDetail({ post, related }: { post: SitePost; related: SitePost[] }) {
   const images = getImages(post)
   const gallery = images.length ? images : ['/placeholder.svg?height=900&width=1200']
+  const heroImage = gallery[0]
   return (
     <>
+      {/* Full-width hero — first image */}
+      <div className="relative h-[440px] w-full overflow-hidden bg-[var(--tk-raised)] sm:h-[560px] lg:h-[640px]">
+        <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--tk-bg)] via-[var(--tk-bg)]/50 to-transparent" />
+
+        {/* Back link */}
+        <div className="absolute inset-x-0 top-0 z-10">
+          <div className="mx-auto max-w-[var(--editable-container-large)] px-5 pt-5 sm:px-6 lg:px-10">
+            <BackLink task="image" />
+          </div>
+        </div>
+
+        {/* Title / kicker overlay */}
+        <div className="absolute inset-x-0 bottom-0 z-10">
+          <div className="mx-auto max-w-[var(--editable-container-large)] px-5 pb-10 sm:px-6 lg:px-10">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+              <Camera className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> Gallery listing
+            </div>
+            <h1 className="editable-display mt-4 text-[2rem] font-medium leading-[1.05] tracking-[-0.03em] text-white sm:text-[2.75rem] lg:text-[3.25rem]">
+              {post.title}
+            </h1>
+            {leadText(post) ? (
+              <p className="mt-3 max-w-2xl text-[15px] leading-7 text-white/70">{leadText(post)}</p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
       <section className="mx-auto max-w-[var(--editable-container-large)] px-5 py-14 sm:px-6 sm:py-20 lg:px-10">
-        <BackLink task="image" />
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
+          {/* Gallery grid — remaining images */}
           <div className="columns-1 gap-5 [column-fill:_balance] sm:columns-2">
-            {gallery.map((image, index) => (
+            {gallery.slice(1).map((image, index) => (
               <figure key={`${image}-${index}`} className="mb-5 break-inside-avoid overflow-hidden rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)]">
                 <img src={image} alt="" className="w-full object-cover" />
               </figure>
             ))}
           </div>
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--tk-line)] px-3.5 py-1.5 text-xs font-medium text-[var(--tk-muted)]">
-              <Camera className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> Gallery listing
-            </div>
-            <h1 className="editable-display mt-6 text-4xl font-medium leading-[1.05] tracking-[-0.03em] sm:text-5xl">{post.title}</h1>
-            {leadText(post) ? <p className="mt-6 text-lg leading-8 text-[var(--tk-muted)]">{leadText(post)}</p> : null}
             <BodyContent post={post} compact />
           </aside>
         </div>
@@ -986,20 +1055,35 @@ function BookmarkDetail({ post, related }: { post: SitePost; related: SitePost[]
   const website = getField(post, ['website', 'url', 'link'])
   return (
     <>
-      <article className="mx-auto max-w-3xl px-5 py-14 sm:px-6 sm:py-20">
-        <BackLink task="sbm" />
-        <div className="mt-10 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--tk-accent-soft)] text-[var(--tk-accent)]">
-          <Bookmark className="h-7 w-7" />
+      {/* Full-width accent hero */}
+      <div className="relative overflow-hidden bg-[var(--tk-raised)]">
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,var(--tk-accent-soft)_0%,var(--tk-raised)_55%,var(--tk-surface)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_80%_at_15%_50%,var(--tk-accent-soft),transparent)]" />
+
+        <div className="relative mx-auto max-w-3xl px-5 py-16 sm:px-6 sm:py-24">
+          {/* Back link */}
+          <BackLink task="sbm" />
+
+          <div className="mt-10 flex h-20 w-20 items-center justify-center rounded-2xl bg-[var(--tk-accent)] shadow-[0_8px_32px_-8px_var(--tk-accent)]">
+            <Bookmark className="h-9 w-9 text-[var(--tk-on-accent)]" />
+          </div>
+          <div className="mt-8"><Kicker task="sbm">Curated shelf</Kicker></div>
+          <h1 className="editable-display mt-4 text-balance text-[2rem] font-medium leading-[1.05] tracking-[-0.03em] sm:text-[2.75rem] lg:text-[3.25rem]">
+            {post.title}
+          </h1>
+          {leadText(post) ? (
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--tk-muted)]">{leadText(post)}</p>
+          ) : null}
+          {website ? (
+            <Link href={website} target="_blank" rel="noreferrer" className="market-btn market-btn--solid mt-8">
+              <span>Open resource</span>
+              <ArrowUpRight className="market-btn__icon h-4 w-4" />
+            </Link>
+          ) : null}
         </div>
-        <div className="mt-6"><Kicker task="sbm">Curated shelf</Kicker></div>
-        <h1 className="editable-display mt-4 text-4xl font-medium leading-[1.05] tracking-[-0.03em] sm:text-5xl">{post.title}</h1>
-        {leadText(post) ? <p className="mt-6 text-lg leading-8 text-[var(--tk-muted)]">{leadText(post)}</p> : null}
-        {website ? (
-          <Link href={website} target="_blank" rel="noreferrer" className="market-btn market-btn--solid mt-8">
-            <span>Open resource</span>
-            <ArrowUpRight className="market-btn__icon h-4 w-4" />
-          </Link>
-        ) : null}
+      </div>
+
+      <article className="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
         <BodyContent post={post} />
       </article>
       <SimilarStrip task="sbm" related={related} />
@@ -1009,47 +1093,74 @@ function BookmarkDetail({ post, related }: { post: SitePost; related: SitePost[]
 
 function PdfDetail({ post, related }: { post: SitePost; related: SitePost[] }) {
   const fileUrl = getField(post, ['fileUrl', 'pdfUrl', 'documentUrl', 'url'])
+  const images = getImages(post)
+  const heroBg = images[0]
   return (
-    <section className="mx-auto max-w-[var(--editable-container-large)] px-5 py-14 sm:px-6 sm:py-20 lg:px-10">
-      <BackLink task="pdf" />
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <article className="min-w-0">
-          <div className="flex items-center gap-5">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[var(--tk-radius)] bg-[var(--tk-accent-soft)] text-[var(--tk-accent)]">
-              <FileText className="h-9 w-9" />
+    <>
+      {/* Full-width hero */}
+      <div className="relative overflow-hidden bg-[var(--tk-raised)]">
+        {heroBg ? (
+          <img src={heroBg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20 blur-sm scale-105" aria-hidden="true" />
+        ) : null}
+        <div className="absolute inset-0 bg-gradient-to-br from-[var(--tk-accent-soft)] via-[var(--tk-raised)] to-[var(--tk-surface)]" />
+
+        <div className="relative mx-auto max-w-[var(--editable-container-large)] px-5 py-16 sm:px-6 sm:py-20 lg:px-10">
+          <BackLink task="pdf" />
+          <div className="mt-10 flex items-center gap-6">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-[var(--tk-accent)] shadow-[0_8px_40px_-8px_var(--tk-accent)] sm:h-28 sm:w-28">
+              <FileText className="h-11 w-11 text-[var(--tk-on-accent)] sm:h-13 sm:w-13" />
             </div>
             <div className="min-w-0">
               <Kicker task="pdf">{categoryOf(post, 'Catalogue')}</Kicker>
-              <h1 className="editable-display mt-3 text-3xl font-medium leading-[1.05] tracking-[-0.02em] sm:text-4xl">{post.title}</h1>
+              <h1 className="editable-display mt-3 text-[2rem] font-medium leading-[1.05] tracking-[-0.02em] sm:text-[2.75rem] lg:text-[3.25rem]">
+                {post.title}
+              </h1>
             </div>
           </div>
-          <BodyContent post={post} />
-          {fileUrl ? (
-            <div className="mt-10 overflow-hidden rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)]">
-              <div className="flex items-center justify-between gap-3 border-b border-[var(--tk-line)] p-4">
-                <span className="text-sm font-semibold">Document preview</span>
-                <Link href={fileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--tk-accent)] px-4 py-2 text-xs font-semibold text-[var(--tk-on-accent)] transition hover:brightness-95">
-                  Download <Download className="h-4 w-4" />
-                </Link>
-              </div>
-              <iframe src={`${fileUrl}#toolbar=0&navpanes=0&scrollbar=0`} title={post.title} className="h-[78vh] w-full bg-[var(--tk-raised)]" />
-            </div>
+          {leadText(post) ? (
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--tk-muted)]">{leadText(post)}</p>
           ) : null}
-        </article>
-        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           {fileUrl ? (
-            <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-6">
-              <p className="text-sm font-semibold">Grab this document</p>
-              <p className="mt-2 text-sm leading-6 text-[var(--tk-muted)]">Open or download the full file in a new tab.</p>
-              <Link href={fileUrl} target="_blank" rel="noreferrer" className="market-btn market-btn--solid mt-5 w-full justify-center">
-                <span>Download</span> <Download className="h-4 w-4" />
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href={fileUrl} target="_blank" rel="noreferrer" className="market-btn market-btn--solid">
+                <span>Download document</span> <Download className="h-4 w-4" />
               </Link>
             </div>
           ) : null}
-        </aside>
+        </div>
       </div>
-      <SimilarStrip task="pdf" related={related} />
-    </section>
+
+      <section className="mx-auto max-w-[var(--editable-container-large)] px-5 py-14 sm:px-6 sm:py-20 lg:px-10">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <article className="min-w-0">
+            <BodyContent post={post} />
+            {fileUrl ? (
+              <div className="mt-10 overflow-hidden rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)]">
+                <div className="flex items-center justify-between gap-3 border-b border-[var(--tk-line)] p-4">
+                  <span className="text-sm font-semibold">Document preview</span>
+                  <Link href={fileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--tk-accent)] px-4 py-2 text-xs font-semibold text-[var(--tk-on-accent)] transition hover:brightness-95">
+                    Download <Download className="h-4 w-4" />
+                  </Link>
+                </div>
+                <iframe src={`${fileUrl}#toolbar=0&navpanes=0&scrollbar=0`} title={post.title} className="h-[78vh] w-full bg-[var(--tk-raised)]" />
+              </div>
+            ) : null}
+          </article>
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+            {fileUrl ? (
+              <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-6">
+                <p className="text-sm font-semibold">Grab this document</p>
+                <p className="mt-2 text-sm leading-6 text-[var(--tk-muted)]">Open or download the full file in a new tab.</p>
+                <Link href={fileUrl} target="_blank" rel="noreferrer" className="market-btn market-btn--solid mt-5 w-full justify-center">
+                  <span>Download</span> <Download className="h-4 w-4" />
+                </Link>
+              </div>
+            ) : null}
+          </aside>
+        </div>
+        <SimilarStrip task="pdf" related={related} />
+      </section>
+    </>
   )
 }
 
