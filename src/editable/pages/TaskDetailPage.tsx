@@ -663,12 +663,6 @@ function ProfileDetail({ post, related }: { post: SitePost; related: SitePost[] 
                   <ArrowUpRight className="market-btn__icon h-4 w-4" />
                 </a>
               ) : null}
-              {website ? (
-                <a href={website} target="_blank" rel="noreferrer" className="market-btn market-btn--ghost">
-                  <Globe2 className="h-4 w-4" /> <span>Website</span>
-                  <ArrowUpRight className="market-btn__icon h-4 w-4" />
-                </a>
-              ) : null}
             </div>
           </div>
 
@@ -823,20 +817,9 @@ function ProfileDetail({ post, related }: { post: SitePost; related: SitePost[] 
                   <ContactRow icon={MapPin} label="Location" value={location} />
                   <ContactRow icon={Mail} label="Email" value={email} href={email ? `mailto:${email}` : undefined} />
                   <ContactRow icon={Phone} label="Phone" value={phone} href={phone ? `tel:${phone}` : undefined} />
-                  <ContactRow icon={Globe2} label="Website" value={website} href={website} external />
+                  <ContactRow icon={Globe2} label="Website" value={website} />
                 </div>
 
-                {(email || phone || website) ? (
-                  <a
-                    href={email ? `mailto:${email}?subject=${encodeURIComponent(`Hello ${post.title}`)}` : phone ? `tel:${phone}` : website || '#'}
-                    target={website && !email && !phone ? '_blank' : undefined}
-                    rel={website && !email && !phone ? 'noreferrer' : undefined}
-                    className="market-btn market-btn--solid mt-6 w-full justify-center"
-                  >
-                    <MessageSquareText className="h-4 w-4" /> <span>Send a message</span>
-                    <ArrowUpRight className="market-btn__icon h-4 w-4" />
-                  </a>
-                ) : null}
               </div>
             </EditableReveal>
 
